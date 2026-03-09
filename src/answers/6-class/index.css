@@ -1,0 +1,198 @@
+/* 💚 6교시 최적화: 렌더링을 꽉 막고 있던 @import 방식을 버리고, 필요한 폰트만 직접 정의하면서 font-display: swap을 달아줬어요! */
+/* 이렇게 하면 폰트가 다운로드되는 동안 투명하게 안 보이는 현상(FOIT)을 막고, 시스템 기본 폰트를 먼저 보여줍니다. */
+@font-face {
+    font-family: 'Pretendard';
+    font-weight: 400;
+    font-display: swap;
+    src: local('Pretendard Regular'), url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/woff2/Pretendard-Regular.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Pretendard';
+    font-weight: 500;
+    font-display: swap;
+    src: local('Pretendard Medium'), url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/woff2/Pretendard-Medium.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Pretendard';
+    font-weight: 700;
+    font-display: swap;
+    src: local('Pretendard Bold'), url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/woff2/Pretendard-Bold.woff2') format('woff2');
+}
+
+:root {
+    --primary-color: #646cff;
+    --bg-color: #ffffff;
+    --text-color: #213547;
+    --panel-bg: #f9f9f9;
+    --border-color: #eaeaea;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    /* 폰트 렌더링 최적화를 위해 실무에선 font-display 속성을 쓰기도 하지만, 여기선 가볍게 넘어갈게요! */
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.app-container {
+    margin: 0 auto;
+    padding: 30px 20px;
+    max-width: 800px;
+}
+
+.header {
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+.header h1 {
+    margin-bottom: 0.5rem;
+    font-size: 2.5rem;
+}
+
+.description {
+    margin-bottom: 1.5rem;
+    color: #666;
+    line-height: 1.5;
+}
+
+/* 💚 6교시 정답 포인트! 💚 */
+/* 배너를 감싸고 있는 컨테이너는 이제 aspect-ratio(비율) 덕분에 든든해요. */
+.banner-container {
+    margin-bottom: 2rem;
+    width: 100%;
+}
+
+/* 이미지가 로딩되기 전이라도 브라우저가 화면 공간을 미리 잡아두도록 종횡비(aspect-ratio)를 고정했어요. */
+/* 이렇게 하면 이미지가 뒤늦게 "짠!" 하고 나타나더라도 다른 컨텐츠들이 밑으로 밀려나는 일(CLS)을 완벽하게 막을 수 있답니다! */
+.optimized-banner {
+    width: 100%;
+    border-radius: 12px;
+    background-color: #eee;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+}
+
+/* UI Components */
+.search-bar {
+    margin-bottom: 1rem;
+}
+
+.search-bar input {
+    padding: 12px 16px;
+    width: 100%;
+    box-sizing: border-box;
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    outline: none;
+    font-size: 1rem;
+    font-family: inherit;
+    transition: border-color 0.2s;
+}
+
+.search-bar input:focus {
+    border-color: var(--primary-color);
+}
+
+.filter-panel {
+    margin-bottom: 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.filter-panel button {
+    padding: 8px 16px;
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    background-color: transparent;
+    font-size: 0.9rem;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.filter-panel button:hover {
+    background-color: var(--panel-bg);
+}
+
+.filter-panel button.active {
+    border-color: var(--primary-color);
+    background-color: var(--primary-color);
+    color: white;
+}
+
+/* List Items */
+.heavy-list-container h2 {
+    margin-bottom: 1rem;
+    color: #555;
+    font-size: 1.2rem;
+}
+
+.heavy-list {
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 15px;
+    list-style: none;
+}
+
+.list-item {
+    padding: 15px;
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background-color: white;
+    transition: transform 0.1s;
+}
+
+.list-item:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    transform: translateY(-2px);
+}
+
+.avatar {
+    margin-right: 20px;
+    width: 60px;
+    height: 60px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background-color: #eee;
+    object-fit: cover;
+}
+
+.item-info {
+    flex: 1;
+}
+
+.item-info h3 {
+    margin: 0 0 5px 0;
+    font-size: 1.1rem;
+}
+
+.item-info p {
+    margin: 3px 0;
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.item-info .job {
+    color: var(--primary-color);
+    font-weight: 500;
+}
+
+.calculation {
+    margin-top: 8px;
+    padding: 4px 8px;
+    display: inline-block;
+    border-radius: 4px;
+    background-color: var(--panel-bg);
+    color: #888;
+    font-size: 0.8rem;
+}
