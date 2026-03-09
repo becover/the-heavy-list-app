@@ -1,0 +1,237 @@
+/* 💚 6교시 최적화: 렌더링을 꽉 막고 있던 @import 방식을 버리고, 필요한 폰트만 직접 정의합니다. */
+/* font-display: optional을 쓰면 폰트 교체 시 발생하는 예기치 못한 레이아웃 시프트(CLS)까지 원천 차단할 수 있습니다! */
+@font-face {
+    font-family: 'Pretendard';
+    font-weight: 400;
+    font-display: optional;
+    src: local('Pretendard Regular'), url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/woff2/Pretendard-Regular.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Pretendard';
+    font-weight: 500;
+    font-display: optional;
+    src: local('Pretendard Medium'), url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/woff2/Pretendard-Medium.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Pretendard';
+    font-weight: 700;
+    font-display: optional;
+    src: local('Pretendard Bold'), url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/woff2/Pretendard-Bold.woff2') format('woff2');
+}
+
+:root {
+    --primary-color: #646cff;
+    --bg-color: #ffffff;
+    --text-color: #213547;
+    --panel-bg: #f9f9f9;
+    --border-color: #eaeaea;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    /* 폰트 렌더링 최적화를 위해 실무에선 font-display 속성을 쓰기도 하지만, 여기선 가볍게 넘어갈게요! */
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.app-container {
+    margin: 0 auto;
+    padding: 30px 20px;
+    max-width: 800px;
+}
+
+.header {
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+.header h1 {
+    margin-bottom: 0.5rem;
+    font-size: 2.5rem;
+}
+
+.description {
+    margin-bottom: 1.5rem;
+    color: #666;
+    line-height: 1.5;
+}
+
+/* 💚 6교시 정답 포인트! 💚 */
+/* 배너를 감싸고 있는 껍데기(컨테이너) 자체에 미리 공간을 예약(aspect-ratio)해 주어야 진짜 CLS를 막을 수 있어요. */
+.banner-container {
+    margin-bottom: 2rem;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    /* 핵심: 이미지가 0.8초 늦게 나오더라도 레이아웃이 미리 잡혀있습니다 (CLS 완벽 제로!) */
+    background-color: #eee;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+/* 이제 이미지는 잡아둔 뼈대에 부드럽게 채워지기만 하면 됩니다. */
+.optimized-banner {
+    width: 100%;
+    height: 100%;
+    border-radius: 12px;
+    object-fit: cover;
+    display: block;
+}
+
+/* UI Components */
+.search-bar {
+    margin-bottom: 1rem;
+}
+
+.search-bar input {
+    padding: 12px 16px;
+    width: 100%;
+    box-sizing: border-box;
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    outline: none;
+    font-size: 1rem;
+    font-family: inherit;
+    transition: border-color 0.2s;
+}
+
+.search-bar input:focus {
+    border-color: var(--primary-color);
+}
+
+.filter-panel {
+    margin-bottom: 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.filter-panel button {
+    padding: 8px 16px;
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    background-color: transparent;
+    font-size: 0.9rem;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.filter-panel button:hover {
+    background-color: var(--panel-bg);
+}
+
+.filter-panel button.active {
+    border-color: var(--primary-color);
+    background-color: var(--primary-color);
+    color: white;
+}
+
+/* List Items */
+.heavy-list-container h2 {
+    margin-bottom: 1rem;
+    color: #555;
+    font-size: 1.2rem;
+}
+
+.heavy-list {
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 15px;
+    list-style: none;
+}
+
+.list-item {
+    padding: 15px;
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background-color: white;
+    transition: transform 0.1s;
+}
+
+.list-item:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    transform: translateY(-2px);
+}
+
+.avatar {
+    margin-right: 20px;
+    width: 60px;
+    height: 60px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background-color: #eee;
+    object-fit: cover;
+}
+
+.item-info {
+    flex: 1;
+}
+
+.item-info h3 {
+    margin: 0 0 5px 0;
+    font-size: 1.1rem;
+}
+
+.item-info p {
+    margin: 3px 0;
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.item-info .job {
+    color: var(--primary-color);
+    font-weight: 500;
+}
+
+.calculation {
+    margin-top: 8px;
+    padding: 4px 8px;
+    display: inline-block;
+    border-radius: 4px;
+    background-color: var(--panel-bg);
+    color: #888;
+    font-size: 0.8rem;
+}
+/* 💚 7교시 최적화: 페이지네이션 UI를 위해 작고 예쁘게 스타일을 추가했어요! */
+.pagination {
+    margin-top: 2rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+}
+
+.pagination button {
+    padding: 8px 16px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background-color: white;
+    font-family: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.pagination button:hover:not(:disabled) {
+    background-color: var(--panel-bg);
+    border-color: #ccc;
+}
+
+.pagination button:disabled {
+    background-color: #f5f5f5;
+    color: #aaa;
+    cursor: not-allowed;
+    border-color: #eee;
+}
+
+.page-info {
+    font-weight: 500;
+    color: #555;
+}

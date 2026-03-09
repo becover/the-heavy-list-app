@@ -32,7 +32,7 @@ function App() {
                 <div className="banner-container">
                     {showBanner && (
                         <img
-                            src="/src/answers/6-class/heavy-banner.webp"
+                            src="/heavy-banner.webp"
                             alt="Heavy Banner"
                             fetchPriority="high"
                             className="optimized-banner"
