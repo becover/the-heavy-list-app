@@ -1,23 +1,23 @@
-/* 💚 6교시 최적화: 렌더링을 꽉 막고 있던 @import 방식을 버리고, 필요한 폰트만 직접 정의하면서 font-display: swap을 달아줬어요! */
-/* 이렇게 하면 폰트가 다운로드되는 동안 투명하게 안 보이는 현상(FOIT)을 막고, 시스템 기본 폰트를 먼저 보여줍니다. */
+/* 💚 6교시 최적화: 렌더링을 꽉 막고 있던 @import 방식을 버리고, 필요한 폰트만 직접 정의합니다. */
+/* font-display: optional을 쓰면 폰트 교체 시 발생하는 예기치 못한 레이아웃 시프트(CLS)까지 원천 차단할 수 있습니다! */
 @font-face {
     font-family: 'Pretendard';
     font-weight: 400;
-    font-display: swap;
+    font-display: optional;
     src: local('Pretendard Regular'), url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/woff2/Pretendard-Regular.woff2') format('woff2');
 }
 
 @font-face {
     font-family: 'Pretendard';
     font-weight: 500;
-    font-display: swap;
+    font-display: optional;
     src: local('Pretendard Medium'), url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/woff2/Pretendard-Medium.woff2') format('woff2');
 }
 
 @font-face {
     font-family: 'Pretendard';
     font-weight: 700;
-    font-display: swap;
+    font-display: optional;
     src: local('Pretendard Bold'), url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/woff2/Pretendard-Bold.woff2') format('woff2');
 }
 
@@ -61,21 +61,24 @@ body {
 }
 
 /* 💚 6교시 정답 포인트! 💚 */
-/* 배너를 감싸고 있는 컨테이너는 이제 aspect-ratio(비율) 덕분에 든든해요. */
+/* 배너를 감싸고 있는 껍데기(컨테이너) 자체에 미리 공간을 예약(aspect-ratio)해 주어야 진짜 CLS를 막을 수 있어요. */
 .banner-container {
     margin-bottom: 2rem;
     width: 100%;
+    aspect-ratio: 16 / 9;
+    /* 핵심: 이미지가 0.8초 늦게 나오더라도 레이아웃이 미리 잡혀있습니다 (CLS 완벽 제로!) */
+    background-color: #eee;
+    border-radius: 12px;
+    overflow: hidden;
 }
 
-/* 이미지가 로딩되기 전이라도 브라우저가 화면 공간을 미리 잡아두도록 종횡비(aspect-ratio)를 고정했어요. */
-/* 이렇게 하면 이미지가 뒤늦게 "짠!" 하고 나타나더라도 다른 컨텐츠들이 밑으로 밀려나는 일(CLS)을 완벽하게 막을 수 있답니다! */
+/* 이제 이미지는 잡아둔 뼈대에 부드럽게 채워지기만 하면 됩니다. */
 .optimized-banner {
     width: 100%;
+    height: 100%;
     border-radius: 12px;
-    background-color: #eee;
-    aspect-ratio: 16 / 9;
     object-fit: cover;
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+    display: block;
 }
 
 /* UI Components */
